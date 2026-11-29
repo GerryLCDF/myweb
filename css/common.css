@@ -16,6 +16,9 @@ body {
   color: #fff;
   transition: filter 0.3s ease;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 /* Títulos con Playfair Display */
@@ -142,6 +145,7 @@ body.fade-in {
 
 /* ===== FOOTER ===== */
 .site-footer {
+  margin-top: auto;
   background-color: #1a1a1a;
   border-top: 1px solid #333;
   padding: 20px 40px;
