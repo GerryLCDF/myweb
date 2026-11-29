@@ -129,6 +129,7 @@ h1, h2 {
 /* Fade-in de la página completa (body) */
 body.fade-in {
   opacity: 0;
+  transform: none !important;
   animation: fadeInBody 1s ease-in-out forwards;
 }
 
