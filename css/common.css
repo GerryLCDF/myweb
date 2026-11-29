@@ -28,11 +28,11 @@ h1, h2 {
 
 /* ===== MENÚ HAMBURGUESA ===== */
 .menu-bar {
-  position: fixed;
+  position: fixed !important;
   top: 20px;
   left: 20px;
   cursor: pointer;
-  z-index: 100;
+  z-index: 1000;
 }
 
 .menu-bar .bar {
