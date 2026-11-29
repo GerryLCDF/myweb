@@ -33,6 +33,11 @@ h1, h2 {
   left: 20px;
   cursor: pointer;
   z-index: 1000;
+  transition: transform 0.2s ease;
+}
+
+.menu-bar:hover {
+  transform: scale(1.1);
 }
 
 .menu-bar .bar {
@@ -40,7 +45,11 @@ h1, h2 {
   height: 4px;
   background-color: #fff;
   margin: 6px 0;
-  transition: 0.3s;
+  transition: background-color 0.2s ease;
+}
+
+.menu-bar:hover .bar {
+  background-color: #aaa;
 }
 
 /* ===== SIDEBAR ===== */
