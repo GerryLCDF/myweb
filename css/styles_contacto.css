@@ -28,7 +28,7 @@
 }
 
 .contact-section:nth-child(3) { animation-delay: 0.5s; }
-.contact-section:nth-child(4) { animation-delay: 0.5s; }
+.contact-section:nth-child(4) { animation-delay: 1s; }
 .contact-section:nth-child(5) { animation-delay: 1.5s; }
 
 .contact-section h2 {
