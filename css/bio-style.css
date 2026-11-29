@@ -10,8 +10,8 @@
 
 /* Imagen de Perfil */
 .profile img {
-  width: 180px;
-  height: 180px;
+  width: 360px;
+  height: 360px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid white;
