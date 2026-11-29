@@ -1,0 +1,25 @@
+/* ===== Tags/burbujas para Lenguajes y Software (test) ===== */
+.test-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.test-tag {
+  background: #26CFD2;
+  color: #000;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.test-tag.intermedio {
+  background: #555;
+  color: #fff;
+}
+
+.test-tag.basico {
+  background: #333;
+  color: #aaa;
+}
