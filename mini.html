@@ -1,0 +1,1443 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Miniaturas Shorts / Reels con Corte Diagonal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,800;0,900;1,900&family=Impact&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .checkerboard-pattern {
+      background-size: 20px 20px;
+      background-image: 
+        linear-gradient(to right, rgba(51, 65, 85, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.25) 1px, transparent 1px);
+    }
+  </style>
+</head>
+
+<body class="h-full flex flex-col overflow-hidden select-none bg-slate-950 text-slate-100">
+  <!-- Top Navigation Bar -->
+  <header class="h-14 border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 flex items-center justify-between z-20 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-red-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 font-black">
+        <i class="fa-solid fa-scissors text-sm"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+          Miniaturas Shorts & Reels
+          <span class="text-[10px] uppercase font-bold tracking-wider bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">9:16 HD Pro</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btnReset" class="px-3 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition flex items-center gap-1.5" title="Restablecer valores por defecto">
+        <i class="fa-solid fa-rotate-left"></i>
+        <span class="hidden sm:inline">Reiniciar</span>
+      </button>
+      <button id="btnDownload" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-lg text-xs sm:text-sm shadow-lg shadow-orange-500/30 flex items-center gap-2 active:scale-95 transition">
+        <i class="fa-solid fa-download"></i>
+        <span>Descargar 1080×1920</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <!-- Panel Izquierdo / Controles -->
+    <aside class="w-full lg:w-[470px] xl:w-[500px] bg-slate-900 border-t lg:border-t-0 lg:border-r border-slate-800 flex flex-col h-1/2 lg:h-full shrink-0 order-2 lg:order-1 overflow-y-auto">
+      
+      <!-- Pestañas de Navegación de Herramientas -->
+      <div class="sticky top-0 bg-slate-900/95 backdrop-blur border-b border-slate-800 p-2 grid grid-cols-5 gap-1 z-10">
+        <button data-tab="tab-divider" class="tab-btn active px-2 py-2 rounded-lg text-xs font-semibold text-center bg-slate-800 text-amber-400 flex flex-col items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-slash text-amber-400"></i>
+          <span>División</span>
+        </button>
+        <button data-tab="tab-images" class="tab-btn px-2 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex flex-col items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-images text-cyan-400"></i>
+          <span>Fotos</span>
+        </button>
+        <button data-tab="tab-texts" class="tab-btn px-2 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex flex-col items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-font text-blue-400"></i>
+          <span>Textos</span>
+        </button>
+        <button data-tab="tab-arrow" class="tab-btn px-2 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex flex-col items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-share text-orange-400"></i>
+          <span>Flecha</span>
+        </button>
+        <button data-tab="tab-frame" class="tab-btn px-2 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex flex-col items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-border-all text-emerald-400"></i>
+          <span>Marco</span>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-6">
+
+        <!-- TAB 1: LÍNEA DIVISORIA E INCLINACIÓN (NUEVA CARACTERÍSTICA) -->
+        <div id="tab-divider" class="tab-content space-y-5">
+          <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-slash"></i> Línea Divisoria Inclinada
+                </span>
+                <p class="text-[11px] text-slate-400 mt-0.5">Separa ambas imágenes de forma diagonal o recta</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="dividerVisible" class="sr-only peer" checked>
+                <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+              </label>
+            </div>
+
+            <!-- Accesos rápidos / Presets de Ángulo -->
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400 mb-1.5 block">Estilos Rápidos:</label>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" id="btnPresetVertical" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-700 rounded-lg text-xs font-medium border border-slate-700 transition text-center">
+                  <i class="fa-solid fa-arrows-split-up-and-left text-[10px] text-amber-400"></i> Recta (0°)
+                </button>
+                <button type="button" id="btnPresetDiagLeft" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-700 rounded-lg text-xs font-medium border border-slate-700 transition text-center">
+                  Inclinada / (-12°)
+                </button>
+                <button type="button" id="btnPresetDiagRight" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-700 rounded-lg text-xs font-medium border border-slate-700 transition text-center">
+                  Inclinada \ (+12°)
+                </button>
+                <button type="button" id="btnPresetDiagExtreme" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-700 rounded-lg text-xs font-medium border border-slate-700 transition text-center">
+                  Pronunciada (-25°)
+                </button>
+              </div>
+            </div>
+
+            <!-- Inclinación y Posición -->
+            <div class="space-y-4 pt-2 border-t border-slate-700/50 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-compass text-amber-400"></i> Inclinación / Ángulo</span>
+                  <span id="dividerAngleVal" class="text-amber-400 font-mono font-bold">-10°</span>
+                </div>
+                <input type="range" id="dividerAngle" min="-45" max="45" value="-10" class="w-full accent-amber-500 cursor-pointer">
+                <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                  <span>-45° (Hacia la derecha)</span>
+                  <span>0° (Vertical)</span>
+                  <span>+45° (Hacia la izquierda)</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrows-left-right text-amber-400"></i> Posición del Corte (Horizontal)</span>
+                  <span id="dividerPosVal" class="text-amber-400 font-mono font-bold">50%</span>
+                </div>
+                <input type="range" id="dividerPos" min="20" max="80" value="50" class="w-full accent-amber-500 cursor-pointer">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                    <span>Grosor de Línea</span>
+                    <span id="dividerWidthVal" class="text-amber-400 font-mono font-bold">10px</span>
+                  </div>
+                  <input type="range" id="dividerWidth" min="0" max="36" value="10" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+
+                <div>
+                  <label class="block text-slate-300 mb-1 font-medium">Color de la Línea</label>
+                  <div class="flex items-center gap-2 bg-slate-900 p-1.5 rounded-lg border border-slate-700">
+                    <input type="color" id="dividerColor" value="#ffffff" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                    <span class="text-[11px] text-slate-300 font-mono uppercase" id="dividerColorVal">#FFFFFF</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="dividerShadow" checked class="rounded border-slate-700 text-amber-500 focus:ring-0">
+                <label for="dividerShadow" class="text-xs text-slate-300 cursor-pointer">Añadir sombra divisoria 3D para mayor profundidad</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: IMÁGENES -->
+        <div id="tab-images" class="tab-content hidden space-y-5">
+          <!-- Botón de intercambio -->
+          <div class="flex justify-end">
+            <button id="btnSwapImages" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-arrow-right-arrow-left"></i> Intercambiar Izquierda / Derecha
+            </button>
+          </div>
+
+          <!-- Imagen Izquierda -->
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                <i class="fa-regular fa-image"></i> Imagen Izquierda (Sujeto / Rechazo)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer flex flex-col items-center justify-center p-3 border-2 border-dashed border-slate-700 hover:border-cyan-500 rounded-lg bg-slate-900/60 hover:bg-slate-900 transition text-center">
+                <i class="fa-solid fa-cloud-arrow-up text-lg text-cyan-400 mb-1"></i>
+                <span class="text-[11px] font-medium text-slate-200">Subir Imagen</span>
+                <input type="file" id="inputImgLeft" accept="image/*" class="hidden">
+              </label>
+
+              <button id="btnPresetLeft" class="flex flex-col items-center justify-center p-3 border border-slate-700 hover:border-slate-500 rounded-lg bg-slate-900/60 hover:bg-slate-800 transition text-center">
+                <i class="fa-solid fa-wand-magic text-lg text-slate-400 mb-1"></i>
+                <span class="text-[11px] font-medium text-slate-300">Cargar Ilustración</span>
+              </button>
+            </div>
+
+            <!-- Ajustes Imagen Izquierda -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/40 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Zoom</span>
+                  <span id="zoomLeftVal">1.05x</span>
+                </div>
+                <input type="range" id="zoomLeft" min="0.5" max="3" step="0.05" value="1.05" class="w-full accent-cyan-500">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Mover X</span>
+                  <span id="panXLeftVal">0%</span>
+                </div>
+                <input type="range" id="panXLeft" min="-100" max="100" step="1" value="0" class="w-full accent-cyan-500">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Mover Y</span>
+                  <span id="panYLeftVal">0%</span>
+                </div>
+                <input type="range" id="panYLeft" min="-100" max="100" step="1" value="0" class="w-full accent-cyan-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Imagen Derecha -->
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i class="fa-regular fa-image"></i> Imagen Derecha (Reacción / Juego)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer flex flex-col items-center justify-center p-3 border-2 border-dashed border-slate-700 hover:border-amber-500 rounded-lg bg-slate-900/60 hover:bg-slate-900 transition text-center">
+                <i class="fa-solid fa-cloud-arrow-up text-lg text-amber-400 mb-1"></i>
+                <span class="text-[11px] font-medium text-slate-200">Subir Imagen</span>
+                <input type="file" id="inputImgRight" accept="image/*" class="hidden">
+              </label>
+
+              <button id="btnPresetRight" class="flex flex-col items-center justify-center p-3 border border-slate-700 hover:border-slate-500 rounded-lg bg-slate-900/60 hover:bg-slate-800 transition text-center">
+                <i class="fa-solid fa-gamepad text-lg text-slate-400 mb-1"></i>
+                <span class="text-[11px] font-medium text-slate-300">Cargar Ilustración</span>
+              </button>
+            </div>
+
+            <!-- Ajustes Imagen Derecha -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/40 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Zoom</span>
+                  <span id="zoomRightVal">1.0x</span>
+                </div>
+                <input type="range" id="zoomRight" min="0.5" max="3" step="0.05" value="1.0" class="w-full accent-amber-500">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Mover X</span>
+                  <span id="panXRightVal">0%</span>
+                </div>
+                <input type="range" id="panXRight" min="-100" max="100" step="1" value="0" class="w-full accent-amber-500">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Mover Y</span>
+                  <span id="panYRightVal">0%</span>
+                </div>
+                <input type="range" id="panYRight" min="-100" max="100" step="1" value="0" class="w-full accent-amber-500">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TEXTOS SUPERIOR E INFERIOR -->
+        <div id="tab-texts" class="tab-content hidden space-y-5">
+          <!-- Selector tipográfico global -->
+          <div class="p-3 bg-slate-800/40 border border-slate-700/50 rounded-xl flex items-center justify-between text-xs">
+            <span class="text-slate-300 font-semibold">Fuente Principal:</span>
+            <select id="fontFamily" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="Impact">Impact (Estilo Meme Clásico)</option>
+              <option value="Anton">Anton (Moderno & Compacto)</option>
+              <option value="Montserrat">Montserrat 900 (Bold Redondo)</option>
+              <option value="Arial Black">Arial Black</option>
+            </select>
+          </div>
+
+          <!-- Texto Superior -->
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-heading"></i> Texto Superior (Pregunta / Gancho)
+            </span>
+            <textarea id="textTop" rows="2" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none font-bold" placeholder="Escribe el gancho superior...">¿Terapia o trabajo&#10;sin pago?</textarea>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Relleno</label>
+                <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded border border-slate-700">
+                  <input type="color" id="colorTextTop" value="#ffffff" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                  <span class="text-[10px] text-slate-300 font-mono uppercase" id="colorTextTopVal">#FFF</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Contorno</label>
+                <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded border border-slate-700">
+                  <input type="color" id="strokeTextTop" value="#000000" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                  <span class="text-[10px] text-slate-300 font-mono uppercase" id="strokeTextTopVal">#000</span>
+                </div>
+              </div>
+
+              <div class="col-span-2">
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Tamaño</span>
+                  <span id="sizeTextTopVal">95px</span>
+                </div>
+                <input type="range" id="sizeTextTop" min="50" max="160" value="95" class="w-full accent-blue-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Posición Y</span>
+                  <span id="posYTextTopVal">13%</span>
+                </div>
+                <input type="range" id="posYTextTop" min="5" max="35" value="13" class="w-full accent-blue-500">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Grosor Borde</span>
+                  <span id="strokeWidthTopVal">18px</span>
+                </div>
+                <input type="range" id="strokeWidthTop" min="4" max="36" value="18" class="w-full accent-blue-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Texto Inferior -->
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-heading"></i> Texto Inferior (Remate / Llamada)
+            </span>
+            <textarea id="textBottom" rows="2" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 resize-none font-bold" placeholder="Escribe el remate inferior...">Mejor juega en&#10;vez de la terapia</textarea>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Relleno</label>
+                <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded border border-slate-700">
+                  <input type="color" id="colorTextBottom" value="#fed766" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                  <span class="text-[10px] text-slate-300 font-mono uppercase" id="colorTextBottomVal">#FED766</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-400 mb-1">Contorno</label>
+                <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded border border-slate-700">
+                  <input type="color" id="strokeTextBottom" value="#000000" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                  <span class="text-[10px] text-slate-300 font-mono uppercase" id="strokeTextBottomVal">#000</span>
+                </div>
+              </div>
+
+              <div class="col-span-2">
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Tamaño</span>
+                  <span id="sizeTextBottomVal">95px</span>
+                </div>
+                <input type="range" id="sizeTextBottom" min="50" max="160" value="95" class="w-full accent-amber-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Posición Y</span>
+                  <span id="posYTextBottomVal">88%</span>
+                </div>
+                <input type="range" id="posYTextBottom" min="65" max="95" value="88" class="w-full accent-amber-500">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Grosor Borde</span>
+                  <span id="strokeWidthBottomVal">18px</span>
+                </div>
+                <input type="range" id="strokeWidthBottom" min="4" max="36" value="18" class="w-full accent-amber-500">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: FLECHA VIRAL -->
+        <div id="tab-arrow" class="tab-content hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-turn-down"></i> Flecha Curva de Reacción
+              </span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="arrowVisible" class="sr-only peer" checked>
+                <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-500"></div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Color Principal</label>
+                <div class="flex items-center gap-2 bg-slate-900 p-1.5 rounded border border-slate-700">
+                  <input type="color" id="arrowColor" value="#e7932c" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                  <span class="text-[11px] text-slate-300 font-mono" id="arrowColorVal">#E7932C</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Color Contorno</label>
+                <div class="flex items-center gap-2 bg-slate-900 p-1.5 rounded border border-slate-700">
+                  <input type="color" id="arrowStrokeColor" value="#1a1208" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent">
+                  <span class="text-[11px] text-slate-300 font-mono" id="arrowStrokeColorVal">#1A1208</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-2 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Tamaño (Escala)</span>
+                  <span id="arrowScaleVal">1.15x</span>
+                </div>
+                <input type="range" id="arrowScale" min="0.4" max="2.4" step="0.05" value="1.15" class="w-full accent-orange-500">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Ángulo de Giro</span>
+                  <span id="arrowAngleVal">-10°</span>
+                </div>
+                <input type="range" id="arrowAngle" min="-180" max="180" value="-10" class="w-full accent-orange-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-slate-400 mb-1">
+                    <span>Posición X</span>
+                    <span id="arrowPosXVal">52%</span>
+                  </div>
+                  <input type="range" id="arrowPosX" min="10" max="90" value="52" class="w-full accent-orange-500">
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-400 mb-1">
+                    <span>Posición Y</span>
+                    <span id="arrowPosYVal">39%</span>
+                  </div>
+                  <input type="range" id="arrowPosY" min="15" max="85" value="39" class="w-full accent-orange-500">
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between">
+                <button id="btnFlipArrow" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-lg text-slate-200 text-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-arrows-left-right"></i> Voltear Flecha
+                </button>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="arrow3DShadow" checked class="rounded border-slate-700 text-orange-500 focus:ring-0">
+                  <span class="text-xs text-slate-300">Sombra 3D Pro</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: MARCO & FONDO EXTERIOR -->
+        <div id="tab-frame" class="tab-content hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <i class="fa-regular fa-square"></i> Marco Central & Fondo
+            </span>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Grosor de Borde Blanco</span>
+                  <span id="frameBorderVal">14px</span>
+                </div>
+                <input type="range" id="frameBorder" min="0" max="36" value="14" class="w-full accent-emerald-500">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Redondeo de Esquinas</span>
+                  <span id="frameRadiusVal">30px</span>
+                </div>
+                <input type="range" id="frameRadius" min="0" max="75" value="30" class="w-full accent-emerald-500">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-400 mb-1">
+                  <span>Ancho de Tarjeta (Escala)</span>
+                  <span id="frameScaleVal">87%</span>
+                </div>
+                <input type="range" id="frameScale" min="70" max="98" value="87" class="w-full accent-emerald-500">
+              </div>
+
+              <div class="pt-2 border-t border-slate-700/50">
+                <label class="block text-slate-400 mb-1 font-medium">Estilo de Fondo Exterior</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="bgType" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white">
+                    <option value="blur">Desenfoque de Imagen (Viral)</option>
+                    <option value="gradient">Gradiente Oscuro Elegante</option>
+                    <option value="dark">Negro Puro</option>
+                  </select>
+                  <div class="flex items-center gap-1.5">
+                    <input type="checkbox" id="frameDropShadow" checked class="rounded border-slate-700 text-emerald-500 focus:ring-0">
+                    <label for="frameDropShadow" class="text-xs text-slate-300">Sombra de Tarjeta</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-auto p-3.5 border-t border-slate-800 bg-slate-950/60 text-[11px] text-slate-400 flex items-center gap-2">
+        <i class="fa-solid fa-sparkles text-amber-400"></i>
+        <span>Arrastra el control de <strong>Inclinación / Ángulo</strong> para lograr cortes dinámicos estilo Versus / Comparación.</span>
+      </div>
+    </aside>
+
+    <!-- Panel Derecho / Preview Interactivo -->
+    <section class="flex-1 bg-slate-950 flex flex-col items-center justify-center p-3 relative overflow-hidden order-1 lg:order-2 checkerboard-pattern">
+      <div class="relative max-h-full aspect-[9/16] shadow-2xl rounded-2xl flex items-center justify-center overflow-hidden border border-slate-800/80 bg-slate-900">
+        <canvas id="memeCanvas" class="w-full h-full object-contain cursor-crosshair"></canvas>
+        <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur border border-slate-700 text-[10px] text-slate-300 font-mono px-2 py-0.5 rounded shadow pointer-events-none">
+          1080 × 1920 px (9:16)
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Configuración base de resolución HD vertical 9:16
+    const CANVAS_WIDTH = 1080;
+    const CANVAS_HEIGHT = 1920;
+    const canvas = document.getElementById('memeCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = CANVAS_WIDTH;
+    canvas.height = CANVAS_HEIGHT;
+
+    // Estado central de la aplicación
+    const state = {
+      fontFamily: 'Impact',
+      textTop: '¿Terapia o trabajo\nsin pago?',
+      colorTop: '#ffffff',
+      strokeTop: '#000000',
+      sizeTop: 95,
+      posYTop: 13,
+      strokeWidthTop: 18,
+
+      textBottom: 'Mejor juega en\nvez de la terapia',
+      colorBottom: '#fed766',
+      strokeBottom: '#000000',
+      sizeBottom: 95,
+      posYBottom: 88,
+      strokeWidthBottom: 18,
+
+      divider: {
+        visible: true,
+        angle: -10,        // Grados de inclinación (-45 a +45)
+        posX: 50,          // Porcentaje X de centro de corte (20% a 80%)
+        width: 10,         // Grosor de la línea separadora
+        color: '#ffffff',  // Color de la línea
+        shadow: true       // Sombra difusa
+      },
+
+      arrow: {
+        visible: true,
+        color: '#e7932c',
+        strokeColor: '#1a1208',
+        scale: 1.15,
+        angle: -10,
+        posX: 52,
+        posY: 39,
+        flipped: false,
+        deepShadow: true
+      },
+
+      frame: {
+        borderWidth: 14,
+        radius: 30,
+        scale: 87,
+        bgType: 'blur',
+        dropShadow: true
+      },
+
+      imgLeft: {
+        element: null,
+        zoom: 1.05,
+        panX: 0,
+        panY: 0
+      },
+      imgRight: {
+        element: null,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0
+      }
+    };
+
+    function createProceduralPersonCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 800;
+      c.height = 1200;
+      const x = c.getContext('2d');
+
+      // Fondo azul grisáceo suave tipo estudio
+      const grad = x.createLinearGradient(0, 0, 800, 1200);
+      grad.addColorStop(0, '#537895');
+      grad.addColorStop(1, '#09203f');
+      x.fillStyle = grad;
+      x.fillRect(0, 0, 800, 1200);
+
+      // Personaje enojado / rechazando
+      x.fillStyle = '#f6d365';
+      x.beginPath();
+      x.arc(400, 320, 140, 0, Math.PI * 2);
+      x.fill();
+
+      // Ceño fruncido
+      x.strokeStyle = '#6d4c41';
+      x.lineWidth = 14;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(330, 290);
+      x.lineTo(380, 320);
+      x.moveTo(470, 290);
+      x.lineTo(420, 320);
+      x.stroke();
+
+      // Boca disgusto
+      x.beginPath();
+      x.arc(400, 410, 40, Math.PI * 1.1, Math.PI * 1.9, false);
+      x.stroke();
+
+      // Torso
+      x.fillStyle = '#2b5876';
+      x.beginPath();
+      x.ellipse(400, 800, 260, 340, 0, 0, Math.PI * 2);
+      x.fill();
+
+      // Brazo extendido hacia el frente
+      x.strokeStyle = '#fda085';
+      x.lineWidth = 60;
+      x.beginPath();
+      x.moveTo(400, 680);
+      x.lineTo(600, 520);
+      x.stroke();
+
+      // Mano palma abierta
+      x.fillStyle = '#fda085';
+      x.beginPath();
+      x.arc(620, 500, 60, 0, Math.PI * 2);
+      x.fill();
+
+      // Libro u objeto rechazado
+      x.fillStyle = '#4a2c20';
+      x.roundRect(120, 680, 280, 360, 16);
+      x.fill();
+      x.strokeStyle = '#d4af37';
+      x.lineWidth = 8;
+      x.stroke();
+
+      x.fillStyle = '#e8d8b5';
+      x.font = '900 24px Montserrat, sans-serif';
+      x.textAlign = 'center';
+      x.fillText('PROBLEMAS /', 260, 830);
+      x.fillText('TRABAJO', 260, 870);
+
+      return c;
+    }
+
+    function createProceduralGameCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 800;
+      c.height = 1200;
+      const x = c.getContext('2d');
+
+      // Cielo de videojuego soleado
+      const grad = x.createLinearGradient(0, 0, 0, 1200);
+      grad.addColorStop(0, '#00b4db');
+      grad.addColorStop(0.5, '#0083b0');
+      grad.addColorStop(1, '#11998e');
+      x.fillStyle = grad;
+      x.fillRect(0, 0, 800, 1200);
+
+      // Sol
+      x.fillStyle = '#ffe259';
+      x.beginPath();
+      x.arc(420, 240, 95, 0, Math.PI * 2);
+      x.fill();
+
+      // Estructura colorida
+      x.fillStyle = '#e65c00';
+      x.beginPath();
+      x.arc(220, 720, 340, 0, Math.PI, true);
+      x.fill();
+
+      // Pistola de agua / Blaster en primera persona
+      x.save();
+      x.translate(460, 860);
+      x.rotate(-0.25);
+
+      // Chorro de agua brillante
+      x.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      x.lineWidth = 30;
+      x.beginPath();
+      x.moveTo(0, -60);
+      x.lineTo(-340, -380);
+      x.stroke();
+
+      // Boquilla dorada
+      x.fillStyle = '#ffb300';
+      x.beginPath();
+      x.roundRect(-40, -90, 80, 40, 8);
+      x.fill();
+
+      // Cañón blanco
+      x.fillStyle = '#ffffff';
+      x.beginPath();
+      x.roundRect(-50, -50, 140, 320, 20);
+      x.fill();
+
+      // Detalles cian
+      x.fillStyle = '#00bcd4';
+      x.beginPath();
+      x.roundRect(-40, 10, 120, 100, 10);
+      x.fill();
+
+      // Guante amarillo
+      x.fillStyle = '#ffeb3b';
+      x.beginPath();
+      x.arc(20, 180, 80, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+
+      return c;
+    }
+
+    // Inicializar imágenes iniciales
+    state.imgLeft.element = createProceduralPersonCanvas();
+    state.imgRight.element = createProceduralGameCanvas();
+
+    /**
+     * Calcula los dos polígonos de corte diagonal que dividen la tarjeta
+     * garantizando cobertura geométrica sin huecos sea cual sea el ángulo.
+     */
+    function getSlantedSplitPoints(x, y, w, h, splitPercent, angleDeg) {
+      const centerX = x + (w * (splitPercent / 100));
+      const centerY = y + (h / 2);
+      const rad = (angleDeg * Math.PI) / 180;
+      const tan = Math.tan(rad);
+
+      // Desplazamiento horizontal relativo desde el centro de la tarjeta hacia el borde superior e inferior
+      const halfH = h / 2;
+      const xTop = centerX + (halfH * tan);
+      const xBottom = centerX - (halfH * tan);
+
+      return {
+        xTop,
+        xBottom,
+        centerX,
+        centerY,
+        rad
+      };
+    }
+
+    function drawStyledText(text, x, y, fontSize, fillColor, strokeColor, strokeWidth, fontName) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = `900 ${fontSize}px "${fontName}", "Impact", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const lines = text.split('\n');
+      const lineHeight = fontSize * 1.08;
+      const totalHeight = (lines.length - 1) * lineHeight;
+      const startY = y - (totalHeight / 2);
+
+      lines.forEach((line, index) => {
+        const curY = startY + (index * lineHeight);
+
+        // Gran sombra difusa para legibilidad extrema
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 8;
+
+        // Contorno negro grueso
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = strokeWidth * 2;
+        ctx.strokeStyle = strokeColor;
+        ctx.strokeText(line, x, curY);
+
+        // Segunda pasada sin sombra para contorno nítido
+        ctx.shadowColor = 'transparent';
+        ctx.strokeText(line, x, curY);
+
+        // Relleno de color
+        ctx.fillStyle = fillColor;
+        ctx.fillText(line, x, curY);
+      });
+      ctx.restore();
+    }
+
+    function drawCurvedArrow(cx, cy, scale, angleDeg, color, strokeColor, flipped, deepShadow) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((angleDeg * Math.PI) / 180);
+      if (flipped) {
+        ctx.scale(-scale, scale);
+      } else {
+        ctx.scale(scale, scale);
+      }
+
+      const drawPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(-110, 30);
+        ctx.bezierCurveTo(-90, -45, -30, -90, 45, -75);
+        ctx.lineTo(40, -115);
+        ctx.lineTo(135, -55);
+        ctx.lineTo(45, 10);
+        ctx.lineTo(43, -30);
+        ctx.bezierCurveTo(-20, -40, -55, 0, -85, 55);
+        ctx.closePath();
+      };
+
+      if (deepShadow) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetY = 16;
+        ctx.shadowOffsetX = 6;
+        ctx.fillStyle = strokeColor;
+        drawPath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Contorno oscuro exterior
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 22;
+      ctx.strokeStyle = strokeColor;
+      drawPath();
+      ctx.stroke();
+
+      // Relleno gradiente
+      const arrowGrad = ctx.createLinearGradient(-100, -100, 120, 40);
+      arrowGrad.addColorStop(0, color);
+      arrowGrad.addColorStop(1, '#ffc048');
+      ctx.fillStyle = arrowGrad;
+      drawPath();
+      ctx.fill();
+
+      // Reflejo brillante de volumen
+      ctx.save();
+      ctx.clip();
+      ctx.beginPath();
+      ctx.ellipse(30, -70, 70, 20, -0.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+      // 1. Fondo Exterior (Blur / Gradiente / Dark)
+      if (state.frame.bgType === 'blur') {
+        ctx.save();
+        ctx.filter = 'blur(45px) brightness(0.65)';
+        if (state.imgLeft.element) {
+          ctx.drawImage(state.imgLeft.element, -100, -100, CANVAS_WIDTH * 0.75, CANVAS_HEIGHT + 200);
+        }
+        if (state.imgRight.element) {
+          ctx.drawImage(state.imgRight.element, CANVAS_WIDTH * 0.45, -100, CANVAS_WIDTH * 0.75, CANVAS_HEIGHT + 200);
+        }
+        ctx.filter = 'none';
+        ctx.restore();
+
+        // Viñeta ambiental oscura
+        const vignette = ctx.createRadialGradient(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, 400, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, 1050);
+        vignette.addColorStop(0, 'transparent');
+        vignette.addColorStop(1, 'rgba(0, 0, 0, 0.78)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      } else if (state.frame.bgType === 'gradient') {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(0.5, '#1e293b');
+        bgGrad.addColorStop(1, '#020617');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      } else {
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      }
+
+      // 2. Dimensiones de la Tarjeta Central
+      const frameWidth = CANVAS_WIDTH * (state.frame.scale / 100);
+      const frameHeight = CANVAS_HEIGHT * 0.78;
+      const frameX = (CANVAS_WIDTH - frameWidth) / 2;
+      const frameY = (CANVAS_HEIGHT - frameHeight) / 2;
+      const radius = state.frame.radius;
+      const borderWidth = state.frame.borderWidth;
+
+      // 3. Sombra de la Tarjeta
+      if (state.frame.dropShadow) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+        ctx.shadowBlur = 42;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 18;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(frameX, frameY, frameWidth, frameHeight, radius);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Borde Blanco de la Tarjeta
+      if (borderWidth > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = borderWidth * 2;
+        ctx.beginPath();
+        ctx.roundRect(frameX, frameY, frameWidth, frameHeight, radius);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Puntos del corte diagonal
+      const splitInfo = getSlantedSplitPoints(
+        frameX,
+        frameY,
+        frameWidth,
+        frameHeight,
+        state.divider.posX,
+        state.divider.angle
+      );
+
+      // 5. Renderizado de las dos imágenes con corte diagonal
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(frameX, frameY, frameWidth, frameHeight, radius);
+      ctx.clip(); // Limitar todo al interior redondeado de la tarjeta
+
+      // --- DIBUJAR IMAGEN IZQUIERDA (Polígono Izquierdo) ---
+      if (state.imgLeft.element) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(frameX, frameY);
+        ctx.lineTo(splitInfo.xTop, frameY);
+        ctx.lineTo(splitInfo.xBottom, frameY + frameHeight);
+        ctx.lineTo(frameX, frameY + frameHeight);
+        ctx.closePath();
+        ctx.clip();
+
+        const img = state.imgLeft.element;
+        const zoom = state.imgLeft.zoom;
+        const panX = (state.imgLeft.panX / 100) * (frameWidth * 0.5);
+        const panY = (state.imgLeft.panY / 100) * frameHeight;
+
+        // Escala cover respecto a la mitad de la tarjeta
+        const scale = Math.max((frameWidth * 0.6) / img.width, frameHeight / img.height) * zoom;
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const dx = frameX + ((frameWidth * 0.5) - w) / 2 + panX;
+        const dy = frameY + (frameHeight - h) / 2 + panY;
+
+        ctx.drawImage(img, dx, dy, w, h);
+        ctx.restore();
+      }
+
+      // --- DIBUJAR IMAGEN DERECHA (Polígono Derecho) ---
+      if (state.imgRight.element) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(splitInfo.xTop, frameY);
+        ctx.lineTo(frameX + frameWidth, frameY);
+        ctx.lineTo(frameX + frameWidth, frameY + frameHeight);
+        ctx.lineTo(splitInfo.xBottom, frameY + frameHeight);
+        ctx.closePath();
+        ctx.clip();
+
+        const img = state.imgRight.element;
+        const zoom = state.imgRight.zoom;
+        const panX = (state.imgRight.panX / 100) * (frameWidth * 0.5);
+        const panY = (state.imgRight.panY / 100) * frameHeight;
+
+        const scale = Math.max((frameWidth * 0.6) / img.width, frameHeight / img.height) * zoom;
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const dx = (frameX + frameWidth * 0.5) + ((frameWidth * 0.5) - w) / 2 + panX;
+        const dy = frameY + (frameHeight - h) / 2 + panY;
+
+        ctx.drawImage(img, dx, dy, w, h);
+        ctx.restore();
+      }
+
+      // --- DIBUJAR LÍNEA DIVISORIA INCLINADA ---
+      if (state.divider.visible && state.divider.width > 0) {
+        ctx.save();
+
+        if (state.divider.shadow) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 3;
+        }
+
+        ctx.strokeStyle = state.divider.color;
+        ctx.lineWidth = state.divider.width;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(splitInfo.xTop, frameY - 10);
+        ctx.lineTo(splitInfo.xBottom, frameY + frameHeight + 10);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      ctx.restore(); // Fin de recorte de la tarjeta
+
+      // 6. Flecha Curva Viral
+      if (state.arrow.visible) {
+        const arrowX = CANVAS_WIDTH * (state.arrow.posX / 100);
+        const arrowY = CANVAS_HEIGHT * (state.arrow.posY / 100);
+        drawCurvedArrow(
+          arrowX,
+          arrowY,
+          state.arrow.scale,
+          state.arrow.angle,
+          state.arrow.color,
+          state.arrow.strokeColor,
+          state.arrow.flipped,
+          state.arrow.deepShadow
+        );
+      }
+
+      // 7. Texto Superior
+      const topY = CANVAS_HEIGHT * (state.posYTop / 100);
+      drawStyledText(
+        state.textTop,
+        CANVAS_WIDTH / 2,
+        topY,
+        state.sizeTop,
+        state.colorTop,
+        state.strokeTop,
+        state.strokeWidthTop,
+        state.fontFamily
+      );
+
+      // 8. Texto Inferior
+      const bottomY = CANVAS_HEIGHT * (state.posYBottom / 100);
+      drawStyledText(
+        state.textBottom,
+        CANVAS_WIDTH / 2,
+        bottomY,
+        state.sizeBottom,
+        state.colorBottom,
+        state.strokeBottom,
+        state.strokeWidthBottom,
+        state.fontFamily
+      );
+    }
+
+    function bindInputs() {
+      // Pestañas
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active', 'bg-slate-800', 'text-amber-400');
+            b.classList.add('text-slate-400');
+          });
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+
+          btn.classList.add('active', 'bg-slate-800', 'text-amber-400');
+          btn.classList.remove('text-slate-400');
+          document.getElementById(btn.dataset.tab).classList.remove('hidden');
+        });
+      });
+
+      // Controles de Línea Divisoria Inclinada
+      const dividerVisible = document.getElementById('dividerVisible');
+      dividerVisible.addEventListener('change', e => {
+        state.divider.visible = e.target.checked;
+        render();
+      });
+
+      const dividerAngle = document.getElementById('dividerAngle');
+      dividerAngle.addEventListener('input', e => {
+        state.divider.angle = parseInt(e.target.value);
+        document.getElementById('dividerAngleVal').textContent = `${e.target.value}°`;
+        render();
+      });
+
+      const dividerPos = document.getElementById('dividerPos');
+      dividerPos.addEventListener('input', e => {
+        state.divider.posX = parseInt(e.target.value);
+        document.getElementById('dividerPosVal').textContent = `${e.target.value}%`;
+        render();
+      });
+
+      const dividerWidth = document.getElementById('dividerWidth');
+      dividerWidth.addEventListener('input', e => {
+        state.divider.width = parseInt(e.target.value);
+        document.getElementById('dividerWidthVal').textContent = `${e.target.value}px`;
+        render();
+      });
+
+      const dividerColor = document.getElementById('dividerColor');
+      dividerColor.addEventListener('input', e => {
+        state.divider.color = e.target.value;
+        document.getElementById('dividerColorVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+
+      const dividerShadow = document.getElementById('dividerShadow');
+      dividerShadow.addEventListener('change', e => {
+        state.divider.shadow = e.target.checked;
+        render();
+      });
+
+      // Presets rápidos para la línea divisoria
+      document.getElementById('btnPresetVertical').addEventListener('click', () => {
+        state.divider.angle = 0;
+        state.divider.posX = 50;
+        dividerAngle.value = 0;
+        dividerPos.value = 50;
+        document.getElementById('dividerAngleVal').textContent = '0°';
+        document.getElementById('dividerPosVal').textContent = '50%';
+        render();
+      });
+
+      document.getElementById('btnPresetDiagLeft').addEventListener('click', () => {
+        state.divider.angle = -12;
+        state.divider.posX = 50;
+        dividerAngle.value = -12;
+        dividerPos.value = 50;
+        document.getElementById('dividerAngleVal').textContent = '-12°';
+        document.getElementById('dividerPosVal').textContent = '50%';
+        render();
+      });
+
+      document.getElementById('btnPresetDiagRight').addEventListener('click', () => {
+        state.divider.angle = 12;
+        state.divider.posX = 50;
+        dividerAngle.value = 12;
+        dividerPos.value = 50;
+        document.getElementById('dividerAngleVal').textContent = '+12°';
+        document.getElementById('dividerPosVal').textContent = '50%';
+        render();
+      });
+
+      document.getElementById('btnPresetDiagExtreme').addEventListener('click', () => {
+        state.divider.angle = -25;
+        state.divider.posX = 50;
+        dividerAngle.value = -25;
+        dividerPos.value = 50;
+        document.getElementById('dividerAngleVal').textContent = '-25°';
+        document.getElementById('dividerPosVal').textContent = '50%';
+        render();
+      });
+
+      // Fuente global
+      document.getElementById('fontFamily').addEventListener('change', e => {
+        state.fontFamily = e.target.value;
+        render();
+      });
+
+      // Textos
+      document.getElementById('textTop').addEventListener('input', e => { state.textTop = e.target.value; render(); });
+      document.getElementById('textBottom').addEventListener('input', e => { state.textBottom = e.target.value; render(); });
+
+      document.getElementById('colorTextTop').addEventListener('input', e => {
+        state.colorTop = e.target.value;
+        document.getElementById('colorTextTopVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+      document.getElementById('strokeTextTop').addEventListener('input', e => {
+        state.strokeTop = e.target.value;
+        document.getElementById('strokeTextTopVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+      document.getElementById('sizeTextTop').addEventListener('input', e => {
+        state.sizeTop = parseInt(e.target.value);
+        document.getElementById('sizeTextTopVal').textContent = `${e.target.value}px`;
+        render();
+      });
+      document.getElementById('posYTextTop').addEventListener('input', e => {
+        state.posYTop = parseInt(e.target.value);
+        document.getElementById('posYTextTopVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('strokeWidthTop').addEventListener('input', e => {
+        state.strokeWidthTop = parseInt(e.target.value);
+        document.getElementById('strokeWidthTopVal').textContent = `${e.target.value}px`;
+        render();
+      });
+
+      document.getElementById('colorTextBottom').addEventListener('input', e => {
+        state.colorBottom = e.target.value;
+        document.getElementById('colorTextBottomVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+      document.getElementById('strokeTextBottom').addEventListener('input', e => {
+        state.strokeBottom = e.target.value;
+        document.getElementById('strokeTextBottomVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+      document.getElementById('sizeTextBottom').addEventListener('input', e => {
+        state.sizeBottom = parseInt(e.target.value);
+        document.getElementById('sizeTextBottomVal').textContent = `${e.target.value}px`;
+        render();
+      });
+      document.getElementById('posYTextBottom').addEventListener('input', e => {
+        state.posYBottom = parseInt(e.target.value);
+        document.getElementById('posYTextBottomVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('strokeWidthBottom').addEventListener('input', e => {
+        state.strokeWidthBottom = parseInt(e.target.value);
+        document.getElementById('strokeWidthBottomVal').textContent = `${e.target.value}px`;
+        render();
+      });
+
+      // Flecha
+      document.getElementById('arrowVisible').addEventListener('change', e => {
+        state.arrow.visible = e.target.checked;
+        render();
+      });
+      document.getElementById('arrowColor').addEventListener('input', e => {
+        state.arrow.color = e.target.value;
+        document.getElementById('arrowColorVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+      document.getElementById('arrowStrokeColor').addEventListener('input', e => {
+        state.arrow.strokeColor = e.target.value;
+        document.getElementById('arrowStrokeColorVal').textContent = e.target.value.toUpperCase();
+        render();
+      });
+      document.getElementById('arrowScale').addEventListener('input', e => {
+        state.arrow.scale = parseFloat(e.target.value);
+        document.getElementById('arrowScaleVal').textContent = `${e.target.value}x`;
+        render();
+      });
+      document.getElementById('arrowAngle').addEventListener('input', e => {
+        state.arrow.angle = parseInt(e.target.value);
+        document.getElementById('arrowAngleVal').textContent = `${e.target.value}°`;
+        render();
+      });
+      document.getElementById('arrowPosX').addEventListener('input', e => {
+        state.arrow.posX = parseInt(e.target.value);
+        document.getElementById('arrowPosXVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('arrowPosY').addEventListener('input', e => {
+        state.arrow.posY = parseInt(e.target.value);
+        document.getElementById('arrowPosYVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('btnFlipArrow').addEventListener('click', () => {
+        state.arrow.flipped = !state.arrow.flipped;
+        render();
+      });
+      document.getElementById('arrow3DShadow').addEventListener('change', e => {
+        state.arrow.deepShadow = e.target.checked;
+        render();
+      });
+
+      // Marco & Fondo
+      document.getElementById('frameBorder').addEventListener('input', e => {
+        state.frame.borderWidth = parseInt(e.target.value);
+        document.getElementById('frameBorderVal').textContent = `${e.target.value}px`;
+        render();
+      });
+      document.getElementById('frameRadius').addEventListener('input', e => {
+        state.frame.radius = parseInt(e.target.value);
+        document.getElementById('frameRadiusVal').textContent = `${e.target.value}px`;
+        render();
+      });
+      document.getElementById('frameScale').addEventListener('input', e => {
+        state.frame.scale = parseInt(e.target.value);
+        document.getElementById('frameScaleVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('bgType').addEventListener('change', e => {
+        state.frame.bgType = e.target.value;
+        render();
+      });
+      document.getElementById('frameDropShadow').addEventListener('change', e => {
+        state.frame.dropShadow = e.target.checked;
+        render();
+      });
+
+      // Zoom y Pan
+      document.getElementById('zoomLeft').addEventListener('input', e => {
+        state.imgLeft.zoom = parseFloat(e.target.value);
+        document.getElementById('zoomLeftVal').textContent = `${e.target.value}x`;
+        render();
+      });
+      document.getElementById('panXLeft').addEventListener('input', e => {
+        state.imgLeft.panX = parseInt(e.target.value);
+        document.getElementById('panXLeftVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('panYLeft').addEventListener('input', e => {
+        state.imgLeft.panY = parseInt(e.target.value);
+        document.getElementById('panYLeftVal').textContent = `${e.target.value}%`;
+        render();
+      });
+
+      document.getElementById('zoomRight').addEventListener('input', e => {
+        state.imgRight.zoom = parseFloat(e.target.value);
+        document.getElementById('zoomRightVal').textContent = `${e.target.value}x`;
+        render();
+      });
+      document.getElementById('panXRight').addEventListener('input', e => {
+        state.imgRight.panX = parseInt(e.target.value);
+        document.getElementById('panXRightVal').textContent = `${e.target.value}%`;
+        render();
+      });
+      document.getElementById('panYRight').addEventListener('input', e => {
+        state.imgRight.panY = parseInt(e.target.value);
+        document.getElementById('panYRightVal').textContent = `${e.target.value}%`;
+        render();
+      });
+
+      // Carga de imágenes locales
+      const handleFileUpload = (inputId, targetProp) => {
+        document.getElementById(inputId).addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              state[targetProp].element = img;
+              render();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      };
+
+      handleFileUpload('inputImgLeft', 'imgLeft');
+      handleFileUpload('inputImgRight', 'imgRight');
+
+      // Cargar Ilustraciones
+      document.getElementById('btnPresetLeft').addEventListener('click', () => {
+        state.imgLeft.element = createProceduralPersonCanvas();
+        render();
+      });
+      document.getElementById('btnPresetRight').addEventListener('click', () => {
+        state.imgRight.element = createProceduralGameCanvas();
+        render();
+      });
+
+      // Intercambiar Imágenes
+      document.getElementById('btnSwapImages').addEventListener('click', () => {
+        const temp = state.imgLeft.element;
+        state.imgLeft.element = state.imgRight.element;
+        state.imgRight.element = temp;
+        render();
+      });
+
+      // Reinicio
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.divider.visible = true;
+        state.divider.angle = -10;
+        state.divider.posX = 50;
+        state.divider.width = 10;
+        state.divider.color = '#ffffff';
+
+        dividerAngle.value = -10;
+        dividerPos.value = 50;
+        dividerWidth.value = 10;
+        dividerColor.value = '#ffffff';
+        document.getElementById('dividerAngleVal').textContent = '-10°';
+        document.getElementById('dividerPosVal').textContent = '50%';
+        document.getElementById('dividerWidthVal').textContent = '10px';
+        document.getElementById('dividerColorVal').textContent = '#FFFFFF';
+
+        state.textTop = '¿Terapia o trabajo\nsin pago?';
+        state.textBottom = 'Mejor juega en\nvez de la terapia';
+        state.colorTop = '#ffffff';
+        state.colorBottom = '#fed766';
+
+        document.getElementById('textTop').value = state.textTop;
+        document.getElementById('textBottom').value = state.textBottom;
+        document.getElementById('colorTextTop').value = state.colorTop;
+        document.getElementById('colorTextBottom').value = state.colorBottom;
+
+        render();
+      });
+
+      // Descarga PNG en 1080x1920
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        render();
+        const link = document.createElement('a');
+        link.download = `miniatura-corte-diagonal-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    }
+
+    // Inicialización al cargar fuentes y ventana
+    window.addEventListener('load', () => {
+      bindInputs();
+      if (document.fonts) {
+        document.fonts.ready.then(() => render());
+      } else {
+        render();
+      }
+    });
+  </script>
+</body>
+</html>
